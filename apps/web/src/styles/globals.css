@@ -1,0 +1,46 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: light; }
+html { scroll-behavior: smooth; }
+body { @apply bg-ivory font-sans text-ink antialiased; }
+h1, h2, h3 { @apply font-display text-ink; letter-spacing: -0.01em; }
+::selection { background: #F1D3DD; }
+
+@layer components {
+  .btn { @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-deep disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { @apply btn bg-rose-deep text-white shadow-soft hover:bg-[#a33d5f] active:translate-y-px; }
+  .btn-soft { @apply btn bg-blush text-rose-deep hover:bg-blush-deep; }
+  .btn-ghost { @apply btn border border-rose-soft bg-white/60 text-ink hover:bg-blush; }
+  .btn-danger { @apply btn bg-white text-ruby border border-ruby/40 hover:bg-ruby/5; }
+  .input { @apply w-full rounded-xl border border-rose-soft/70 bg-white px-4 py-3 text-base text-ink placeholder:text-ink-soft/50 focus:border-rose-deep focus:outline-none focus:ring-2 focus:ring-rose-soft; }
+  .label { @apply mb-1.5 block text-sm font-medium text-ink; }
+  .hint { @apply mt-1 text-xs text-ink-soft; }
+  .field-error { @apply mt-1 text-sm text-ruby; }
+  .card { @apply rounded-xl2 border border-rose-soft/40 bg-white p-6 shadow-soft; }
+  .container-page { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
+  .badge { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold; }
+}
+
+/* ===== Experiência (presente) ===== */
+@keyframes lov-float { 0% { transform: translate3d(0, 105vh, 0) rotate(0deg); opacity: 0; } 10% { opacity: .85; } 90% { opacity: .85; } 100% { transform: translate3d(var(--dx, 20px), -15vh, 0) rotate(var(--rot, 40deg)); opacity: 0; } }
+@keyframes lov-fall { 0% { transform: translate3d(0, -10vh, 0) rotate(0deg); opacity: 0; } 10% { opacity: .9; } 100% { transform: translate3d(var(--dx, 40px), 110vh, 0) rotate(var(--rot, 320deg)); opacity: 0; } }
+@keyframes lov-twinkle { 0%, 100% { opacity: .2; transform: scale(.7); } 50% { opacity: 1; transform: scale(1.1); } }
+@keyframes lov-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes lov-pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.06); } 100% { transform: scale(1); opacity: 1; } }
+
+.lov-reveal { opacity: 0; transform: translateY(18px); transition: opacity .8s ease, transform .8s ease; }
+.lov-reveal.is-in { opacity: 1; transform: none; }
+.lov-envelope-flap { transform-origin: top center; transition: transform .9s cubic-bezier(.2,.7,.2,1); }
+.lov-envelope.is-open .lov-envelope-flap { transform: rotateX(180deg); }
+.lov-envelope-card { transition: transform 1s .35s cubic-bezier(.2,.7,.2,1), opacity .6s .5s; }
+.lov-envelope.is-open .lov-envelope-card { transform: translateY(-62%); }
+.lov-curtain-l, .lov-curtain-r { transition: transform 1.2s cubic-bezier(.65,0,.35,1); }
+.lov-curtain.is-open .lov-curtain-l { transform: translateX(-101%); }
+.lov-curtain.is-open .lov-curtain-r { transform: translateX(101%); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+  .lov-reveal { opacity: 1; transform: none; }
+}

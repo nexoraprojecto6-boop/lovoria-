@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /g/
+Disallow: /dashboard
+Disallow: /admin
+Disallow: /create
