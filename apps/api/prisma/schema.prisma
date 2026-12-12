@@ -1,0 +1,356 @@
+// LOVORIA — schema Prisma (PostgreSQL)
+// Prisma 7: o URL da base de dados vem de prisma.config.ts (variável DATABASE_URL).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  BLOCKED
+}
+
+enum PlanCode {
+  ESSENTIAL
+  PREMIUM
+  EXCLUSIVE
+}
+
+enum ProjectStatus {
+  DRAFT
+  IN_CREATION
+  AWAITING_PAYMENT
+  PAID
+  PUBLISHED
+  EXPIRED
+  ARCHIVED
+}
+
+enum MediaKind {
+  IMAGE
+  VIDEO
+  AUDIO
+}
+
+enum PaymentStatus {
+  PENDING
+  CONFIRMED
+  FAILED
+  REFUNDED
+  CANCELLED
+}
+
+enum GiftStatus {
+  ACTIVE
+  UNPUBLISHED
+  EXPIRED
+  REMOVED
+}
+
+enum ReportStatus {
+  OPEN
+  RESOLVED
+  DISMISSED
+}
+
+model User {
+  id           String     @id @default(cuid())
+  email        String     @unique
+  name         String
+  passwordHash String
+  role         Role       @default(USER)
+  status       UserStatus @default(ACTIVE)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  sessions       UserSession[]
+  passwordResets PasswordReset[]
+  projects       Project[]
+  payments       Payment[]
+  aiUsages       AIUsage[]
+  subscriptions  Subscription[]
+  adminLogs      AdminLog[]
+
+  @@index([role])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model UserSession {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  userAgent String?
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model PasswordReset {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model TemplateCategory {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  description String   @default("")
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  templates Template[]
+}
+
+model Template {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  categoryId  String
+  description String
+  coverUrl    String?
+  style       String
+  minPlan     PlanCode @default(ESSENTIAL)
+  priceKz     Int?
+  features    String[]
+  config      Json
+  active      Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  category TemplateCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  projects Project[]
+
+  @@index([categoryId])
+  @@index([active, sortOrder])
+}
+
+model Plan {
+  code      PlanCode @id
+  name      String
+  priceKz   Int
+  tagline   String   @default("")
+  features  Json
+  limits    Json
+  active    Boolean  @default(true)
+  updatedAt DateTime @updatedAt
+}
+
+model Project {
+  id              String        @id @default(cuid())
+  userId          String
+  templateId      String
+  planCode        PlanCode      @default(ESSENTIAL)
+  status          ProjectStatus @default(DRAFT)
+  title           String
+  giverName       String        @default("")
+  receiverName    String        @default("")
+  occasion        String        @default("")
+  specialDate     DateTime?     @db.Date
+  language        String        @default("pt")
+  introMessage    String?
+  content         Json          @default("{}")
+  personalization Json          @default("{}")
+  experience      Json?
+  aiConsent       Boolean       @default(false)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  user     User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  template Template       @relation(fields: [templateId], references: [id], onDelete: Restrict)
+  media    ProjectMedia[]
+  payments Payment[]
+  gift     Gift?
+  aiUsages AIUsage[]
+
+  @@index([userId, status])
+  @@index([status])
+  @@index([updatedAt])
+}
+
+model ProjectMedia {
+  id           String    @id @default(cuid())
+  projectId    String
+  kind         MediaKind
+  originalName String
+  mimeType     String
+  sizeBytes    Int
+  storageKey   String    @unique
+  caption      String?
+  position     Int       @default(0)
+  createdAt    DateTime  @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, position])
+}
+
+model Gift {
+  id            String     @id @default(cuid())
+  projectId     String     @unique
+  slug          String     @unique
+  title         String
+  status        GiftStatus @default(ACTIVE)
+  config        Json
+  passcodeHash  String?
+  expiresAt     DateTime?
+  publishedAt   DateTime   @default(now())
+  unpublishedAt DateTime?
+  viewCount     Int        @default(0)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  project  Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  sections GiftSection[]
+  reports  Report[]
+
+  @@index([status, expiresAt])
+}
+
+model GiftSection {
+  id       String @id @default(cuid())
+  giftId   String
+  position Int
+  type     String
+  data     Json
+
+  gift Gift @relation(fields: [giftId], references: [id], onDelete: Cascade)
+
+  @@unique([giftId, position])
+}
+
+model Coupon {
+  id             String    @id @default(cuid())
+  code           String    @unique
+  percentOff     Int?
+  amountOffKz    Int?
+  maxRedemptions Int?
+  redeemed       Int       @default(0)
+  expiresAt      DateTime?
+  active         Boolean   @default(true)
+  createdAt      DateTime  @default(now())
+
+  payments Payment[]
+}
+
+model Payment {
+  id          String        @id @default(cuid())
+  reference   String        @unique
+  userId      String
+  projectId   String?
+  planCode    PlanCode
+  listPriceKz Int
+  discountKz  Int           @default(0)
+  amountKz    Int
+  couponId    String?
+  status      PaymentStatus @default(PENDING)
+  provider    String
+  providerRef String?
+  confirmedAt DateTime?
+  refundedAt  DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  project Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  coupon  Coupon?  @relation(fields: [couponId], references: [id], onDelete: SetNull)
+
+  @@unique([provider, providerRef])
+  @@index([userId, createdAt])
+  @@index([projectId])
+  @@index([status])
+}
+
+model Subscription {
+  id               String    @id @default(cuid())
+  userId           String
+  planCode         PlanCode
+  status           String    @default("INACTIVE")
+  currentPeriodEnd DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// Registo de utilização da IA: apenas metadados — nunca o conteúdo do cliente.
+model AIUsage {
+  id        String   @id @default(cuid())
+  userId    String
+  projectId String?
+  task      String
+  provider  String
+  mode      String
+  model     String?
+  success   Boolean  @default(true)
+  latencyMs Int      @default(0)
+  createdAt DateTime @default(now())
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([createdAt])
+}
+
+model AdminLog {
+  id        String   @id @default(cuid())
+  adminId   String
+  action    String
+  entity    String
+  entityId  String?
+  meta      Json?
+  createdAt DateTime @default(now())
+
+  admin User @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([adminId, createdAt])
+  @@index([entity, entityId])
+}
+
+model Report {
+  id         String       @id @default(cuid())
+  giftId     String
+  reason     String
+  details    String?
+  contact    String?
+  status     ReportStatus @default(OPEN)
+  createdAt  DateTime     @default(now())
+  resolvedAt DateTime?
+
+  gift Gift @relation(fields: [giftId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+}
+
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
