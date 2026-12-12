@@ -31,5 +31,6 @@
     "typescript": "^5.7.2",
     "typescript-eslint": "^8.19.0",
     "vitest": "^3.0.0"
+    "start": "pnpm --filter @lovoria/api start",
   }
 }
