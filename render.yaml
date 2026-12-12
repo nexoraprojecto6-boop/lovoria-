@@ -1,12 +1,12 @@
 services:
   - type: web
-    name: meu-servico
+    name: lovoria-api
     runtime: node
     plan: free
-    buildCommand: npm install
-    startCommand: npm start
+    buildCommand: pnpm install --frozen-lockfile --prod=false && pnpm --filter @lovoria/api db:generate && pnpm --filter @lovoria/api build
+    startCommand: pnpm --filter @lovoria/api start
     envVars:
       - key: NODE_ENV
         value: production
-      - key: DATABASE_URL   # exemplo: troca pelas tuas variáveis
+      - key: DATABASE_URL
         sync: false
