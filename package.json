@@ -9,6 +9,7 @@
     "node": ">=20.11"
   },
   "scripts": {
+    "start": "pnpm --filter @lovoria/api start",
     "dev": "pnpm -r --parallel --filter \"./apps/*\" dev",
     "build": "pnpm -r --filter \"./apps/*\" build",
     "lint": "eslint .",
@@ -31,6 +32,5 @@
     "typescript": "^5.7.2",
     "typescript-eslint": "^8.19.0",
     "vitest": "^3.0.0"
-    "start": "pnpm --filter @lovoria/api start",
   }
 }
