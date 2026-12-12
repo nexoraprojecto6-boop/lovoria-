@@ -1,0 +1,35 @@
+{
+  "name": "lovoria",
+  "version": "0.1.0",
+  "private": true,
+  "description": "LOVORIA \u2014 Every Memory Deserves a Story. Plataforma SaaS de presentes digitais personalizados com IA.",
+  "license": "MIT",
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel --filter \"./apps/*\" dev",
+    "build": "pnpm -r --filter \"./apps/*\" build",
+    "lint": "eslint .",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test && vitest run",
+    "db:generate": "pnpm --filter @lovoria/api db:generate",
+    "db:migrate": "pnpm --filter @lovoria/api db:migrate",
+    "db:seed": "pnpm --filter @lovoria/api db:seed",
+    "db:validate": "pnpm --filter @lovoria/api db:validate",
+    "validate-env": "tsx scripts/validate-env.ts",
+    "check-structure": "tsx scripts/check-structure.ts",
+    "postinstall": "node scripts/postinstall.mjs",
+    "e2e": "tsx --env-file-if-exists=.env scripts/e2e-smoke.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "eslint": "^9.17.0",
+    "globals": "^15.14.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "typescript-eslint": "^8.19.0",
+    "vitest": "^3.0.0"
+  }
+}
