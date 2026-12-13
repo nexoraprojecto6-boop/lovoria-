@@ -5,7 +5,8 @@ import { getDb } from '../db';
 import { getEnv } from '../config/env';
 import { generateGiftSlug } from '../utils/crypto';
 import { unprocessable } from '../utils/errors';
-import { assertFitsPlan, assertMediaOwnership, effectiveExperience, getOwnedProject } from './projects.service';
+import { assertFitsPlan, assertMediaOwnership, getOwnedProject } from './projects.service';
+import { finalizeProjectExperience } from './theme.service';
 import { getSettings } from './settings';
 
 export const giftUrl = (slug: string) => `${getEnv().WEB_PUBLIC_URL}/g/${slug}`;
@@ -19,7 +20,7 @@ export async function publishProject(args: { projectId: string; userId: string; 
   if (!p.receiverName.trim() || !p.giverName.trim()) throw unprocessable('Preencha os nomes de quem oferece e de quem recebe');
   if (args.passcode && p.planCode !== 'EXCLUSIVE') throw unprocessable('A proteção por código está disponível no plano Exclusivo');
 
-  const exp = effectiveExperience(p);
+  const { experience: exp } = await finalizeProjectExperience(p, { polish: true });
   assertMediaOwnership(exp, p);
   await assertFitsPlan(p, exp, p.planCode);
 

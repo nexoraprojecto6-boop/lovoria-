@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { Prisma } from '@prisma/client';
 import {
   aiRequestSchema, checkExperienceAgainstPlan, checkoutSchema, createProjectSchema, publishSchema, reorderMediaSchema, updateProjectSchema,
-  experienceSchema, type PlanCode,
+  experienceSchema, checkContentLimits, personalizationSchema, type PlanCode,
 } from '@lovoria/shared';
 import { getDb } from '../../db';
 import { me, requireAuth } from '../../middleware/auth';
@@ -16,6 +16,7 @@ import { createCheckout } from '../../services/payments/payments.service';
 import { publishProject, unpublishProject } from '../../services/gifts.service';
 import { getSettings, getPlan } from '../../services/settings';
 import { aiLimiter, buildAIContext, getOrchestrator } from '../../services/ai.service';
+import { finalizeProjectExperience } from '../../services/theme.service';
 import { getStorage } from '../../services/storage';
 import { logger } from '../../utils/logger';
 import { mediaRouter } from '../uploads/uploads.routes';
@@ -53,6 +54,10 @@ projectsRouter.patch('/:id', asyncHandler(async (req, res) => {
   assertEditable(p);
   const body = parse(updateProjectSchema, req.body);
   if (body.experience) assertMediaOwnership(body.experience, p);
+  if (body.content) {
+    const over = checkContentLimits(body.content.texts);
+    if (over.length) throw unprocessable('Há textos acima do limite de caracteres', over);
+  }
   if (body.personalization?.musicMediaId && !p.media.some((m) => m.id === body.personalization!.musicMediaId && m.kind === 'AUDIO')) throw unprocessable('A música de fundo tem de ser um áudio do projeto');
 
   const data: Prisma.ProjectUpdateInput = {};
@@ -64,7 +69,12 @@ projectsRouter.patch('/:id', asyncHandler(async (req, res) => {
   if (body.introMessage !== undefined) data.introMessage = body.introMessage || null;
   if (body.specialDate !== undefined) data.specialDate = toDateOnly(body.specialDate || null);
   if (body.content !== undefined) data.content = body.content as Prisma.InputJsonValue;
-  if (body.personalization !== undefined) data.personalization = body.personalization as Prisma.InputJsonValue;
+  if (body.personalization !== undefined) {
+    // O design único é emitido pelo servidor: o cliente nunca o define nem o apaga.
+    const stored = personalizationSchema.safeParse(p.personalization ?? {});
+    const keep = stored.success ? stored.data.design : undefined;
+    data.personalization = { ...body.personalization, design: keep } as Prisma.InputJsonValue;
+  }
   if (body.aiConsent !== undefined) data.aiConsent = body.aiConsent;
   if (body.planCode !== undefined && body.planCode !== p.planCode) {
     if (p.status === 'PAID' || p.status === 'PUBLISHED') throw conflict('O plano não pode ser alterado depois do pagamento');
@@ -141,9 +151,9 @@ projectsRouter.post('/:id/duplicate', asyncHandler(async (req, res) => {
 
 projectsRouter.get('/:id/preview', asyncHandler(async (req, res) => {
   const p = await getOwnedProject(param(req, 'id'), me(req).id);
-  const experience = effectiveExperience(p);
+  const { experience, warnings } = await finalizeProjectExperience(p);
   res.json({
-    experience, usingSavedExperience: !!p.experience,
+    experience, warnings, usingSavedExperience: !!p.experience,
     media: Object.fromEntries(p.media.map((m) => [m.id, { kind: m.kind, url: mediaView(m, 'o').url }])),
     planViolations: checkExperienceAgainstPlan(experience, p.planCode as PlanCode),
   });
@@ -154,6 +164,20 @@ projectsRouter.post('/:id/preview/reset', asyncHandler(async (req, res) => {
   const p = await getOwnedProject(param(req, 'id'), me(req).id);
   await getDb().project.update({ where: { id: p.id }, data: { experience: Prisma.DbNull } });
   res.json({ ok: true });
+}));
+
+/** Gera outra decoração única para este presente (a anterior fica registada e nunca volta a ser emitida). */
+projectsRouter.post('/:id/design', asyncHandler(async (req, res) => {
+  const user = me(req);
+  const p = await getOwnedProject(param(req, 'id'), user.id);
+  assertEditable(p);
+  const settings = await getSettings();
+  if (!aiLimiter(settings.aiRateLimitPerHour).tryConsume(user.id)) {
+    res.status(429).json({ error: { code: 'RATE_LIMITED', message: 'Pediu muitas decorações novas. Tente mais tarde.' } });
+    return;
+  }
+  const { experience, warnings } = await finalizeProjectExperience(p, { reroll: true });
+  res.status(201).json({ design: experience.design, warnings });
 }));
 
 projectsRouter.post('/:id/ai', asyncHandler(async (req, res) => {

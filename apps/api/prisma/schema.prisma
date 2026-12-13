@@ -354,3 +354,17 @@ model Setting {
   value     Json
   updatedAt DateTime @updatedAt
 }
+
+// Registo de todos os designs já emitidos. `key` é UNIQUE: o mesmo design nunca é entregue duas vezes,
+// mesmo com pedidos em simultâneo (a base de dados decide, não o código).
+model DesignFingerprint {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  mood      String
+  axes      Int[]
+  projectId String?
+  createdAt DateTime @default(now())
+
+  @@index([mood, createdAt])
+  @@index([projectId])
+}
