@@ -1,14 +1,16 @@
 'use client';
 import { useRef, useState } from 'react';
-import { MIME_BY_KIND, type ContentText } from '@lovoria/shared';
+import { MIME_BY_KIND, TEXT_LIMITS, type ContentText } from '@lovoria/shared';
 import { api, uploadMedia, type MediaDto } from '@/lib/api';
 import { errMsg, formatBytes, uid } from '@/lib/utils';
 import { ConfirmDialog } from '@/components/ui/Confirm';
 import { EmptyState, ErrorBox } from '@/components/ui/misc';
 import { useToast } from '@/components/ui/Toast';
 import type { StepProps } from './types';
+import { NoteIcon } from '@/components/experience/ornaments';
 
 const ACCEPT = Object.values(MIME_BY_KIND).flat().join(',');
+const LIMIT: Record<ContentText['kind'], number> = { letter: TEXT_LIMITS.letter, message: TEXT_LIMITS.message, story: TEXT_LIMITS.story, date: TEXT_LIMITS.caption };
 const KIND_LABEL = { IMAGE: 'Fotografias', VIDEO: 'Vídeos', AUDIO: 'Áudios' } as const;
 
 export function StepContent({ project, plans, patch, reload, next, back }: StepProps) {
@@ -80,7 +82,7 @@ export function StepContent({ project, plans, patch, reload, next, back }: StepP
                 <div className="h-24 w-24 shrink-0 overflow-hidden rounded-lg bg-blush">
                   {m.kind === 'IMAGE' && <img src={m.url} alt={m.caption ?? m.name} className="h-full w-full object-cover" />}
                   {m.kind === 'VIDEO' && <video src={m.url} className="h-full w-full object-cover" muted preload="metadata" />}
-                  {m.kind === 'AUDIO' && <div className="grid h-full place-items-center text-3xl text-rose-deep" aria-hidden="true">♪</div>}
+                  {m.kind === 'AUDIO' && <div className="grid h-full place-items-center text-rose-deep"><NoteIcon className="h-9 w-9" /></div>}
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium" title={m.name}>{m.name}</p>
@@ -106,9 +108,10 @@ export function StepContent({ project, plans, patch, reload, next, back }: StepP
               <span className="badge bg-blush text-rose-deep">{{ letter: 'Carta', message: 'Mensagem', story: 'História', date: 'Data' }[t.kind]}</span>
               <button className="text-sm text-ruby underline" onClick={() => setTexts((x) => x.filter((y) => y.id !== t.id))}>Remover</button>
             </div>
-            <input className="input" placeholder={t.kind === 'date' ? 'Título do momento (ex.: Primeiro encontro)' : 'Título (opcional)'} value={t.title ?? ''} maxLength={120} onChange={(e) => setText(t.id, { title: e.target.value })} aria-label="Título" />
+            <input className="input" placeholder={t.kind === 'date' ? 'Título do momento (ex.: Primeiro encontro)' : 'Título (opcional)'} value={t.title ?? ''} maxLength={TEXT_LIMITS.heading} onChange={(e) => setText(t.id, { title: e.target.value })} aria-label="Título" />
             {t.kind === 'date' && <input className="input" type="date" value={t.date ?? ''} onChange={(e) => setText(t.id, { date: e.target.value })} aria-label="Data" />}
-            <textarea className="input min-h-[120px]" placeholder={t.kind === 'letter' ? 'Querido(a)…' : 'Escreva aqui…'} value={t.body} maxLength={6000} onChange={(e) => setText(t.id, { body: e.target.value })} aria-label="Texto" />
+            <textarea className="input min-h-[120px]" placeholder={t.kind === 'letter' ? 'Querido(a)…' : 'Escreva aqui…'} value={t.body} maxLength={LIMIT[t.kind]} onChange={(e) => setText(t.id, { body: e.target.value })} aria-label="Texto" />
+            <p className={`text-right text-xs ${t.body.length > LIMIT[t.kind] * 0.9 ? 'text-ruby' : 'text-ink-soft'}`} aria-live="polite">{t.body.length}/{LIMIT[t.kind]} caracteres. As frases são organizadas e reforçadas automaticamente, sem emojis.</p>
           </div>
         ))}
         <div className="flex flex-wrap gap-2">

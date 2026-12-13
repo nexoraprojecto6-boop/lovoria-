@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import { SiteShell } from '@/components/SiteShell';
 import { getTemplates } from '@/lib/catalog';
 import { TemplatePreview } from '@/features/home/TemplatePreview';
+import { HeartMark } from '@/components/experience/ornaments';
 
 export const revalidate = 60;
 type P = { params: Promise<{ slug: string }> };
@@ -26,7 +27,7 @@ export default async function TemplatePage({ params }: P) {
           <h1 className="mt-1 text-4xl">{t.name}</h1>
           <p className="mt-4 text-lg text-ink-soft">{t.description}</p>
           <h2 className="mt-8 font-sans text-base font-semibold">Inclui</h2>
-          <ul className="mt-3 space-y-2">{t.features.map((f) => <li key={f} className="flex gap-2"><span className="text-rose-deep" aria-hidden="true">♥</span>{f}</li>)}</ul>
+          <ul className="mt-3 space-y-2">{t.features.map((f) => <li key={f} className="flex gap-2"><HeartMark className="mt-1 h-3.5 w-3.5 shrink-0 text-rose-deep" />{f}</li>)}</ul>
           <p className="mt-6 text-sm text-ink-soft">Disponível a partir do plano <strong>{{ ESSENTIAL: 'Essencial', PREMIUM: 'Premium', EXCLUSIVE: 'Exclusivo' }[t.minPlan]}</strong>.</p>
           <div className="mt-8 flex gap-3">
             <Link href={`/create?modelo=${t.slug}`} className="btn-primary">Usar este modelo</Link>

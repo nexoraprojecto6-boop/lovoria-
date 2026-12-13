@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { HeartMark } from '@/components/experience/ornaments';
 
 /** O momento memorável da página: um envelope que se abre e revela um presente. */
 export function HeroDemo() {
@@ -20,7 +21,7 @@ export function HeroDemo() {
         </span>
         <span className="absolute inset-x-0 bottom-0 top-44 rounded-b-2xl bg-rose-soft" style={{ clipPath: 'polygon(0 0, 50% 45%, 100% 0, 100% 100%, 0 100%)' }} />
         <span className="lov-envelope-flap absolute inset-x-0 top-24 h-28 bg-rose-deep" style={{ clipPath: 'polygon(0 0, 100% 0, 50% 100%)' }} />
-        {!open && <span className="absolute left-1/2 top-[8.4rem] -translate-x-1/2 grid h-10 w-10 place-items-center rounded-full bg-ruby text-white shadow-soft" aria-hidden="true">♥</span>}
+        {!open && <span className="absolute left-1/2 top-[8.4rem] -translate-x-1/2 grid h-10 w-10 place-items-center rounded-full bg-ruby text-white shadow-soft" aria-hidden="true"><HeartMark className="h-5 w-5" /></span>}
       </button>
       <p className="mt-3 text-center text-sm text-ink-soft">{open ? 'É assim que a pessoa especial abre o seu presente.' : 'Toque no envelope para ver um exemplo.'}</p>
     </div>

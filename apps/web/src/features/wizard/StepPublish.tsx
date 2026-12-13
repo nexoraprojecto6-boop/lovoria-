@@ -7,6 +7,7 @@ import { ErrorBox, StatusBadge } from '@/components/ui/misc';
 import { ConfirmDialog } from '@/components/ui/Confirm';
 import { useToast } from '@/components/ui/Toast';
 import type { StepProps } from './types';
+import { HeartMark } from '@/components/experience/ornaments';
 
 interface Checkout { payment: { id: string; reference: string; status: PaymentStatus; planName: string; listPriceKz: number; discountKz: number; amountKz: number }; charge: { instructions: string } | null }
 interface Pay { id: string; reference: string; status: PaymentStatus; planCode: string; amountKz: number; createdAt: string }
@@ -56,7 +57,7 @@ export function StepPublish({ project, plans, reload, setProject, back }: StepPr
               <label key={p.code} className={`cursor-pointer rounded-xl2 border p-5 transition ${plan === p.code ? 'border-rose-deep bg-blush/50 shadow-soft' : 'border-rose-soft/60 bg-white'}`}>
                 <input type="radio" name="plan" className="sr-only" checked={plan === p.code} onChange={() => setPlan(p.code)} />
                 <span className="font-display text-xl">{p.name}</span><span className="block font-display text-2xl text-rose-deep">{formatKz(p.priceKz)}</span>
-                <ul className="mt-3 space-y-1 text-xs text-ink-soft">{p.features.map((f) => <li key={f}>♥ {f}</li>)}</ul>
+                <ul className="mt-3 space-y-1 text-xs text-ink-soft">{p.features.map((f) => <li key={f} className="flex items-center gap-1.5"><HeartMark className="h-3 w-3 text-rose-deep" />{f}</li>)}</ul>
               </label>
             ))}
           </div>

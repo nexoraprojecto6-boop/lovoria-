@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { formatKz } from '@lovoria/shared';
 import type { CatalogPlan } from '@/lib/catalog';
+import { HeartMark } from '@/components/experience/ornaments';
 
 export function PlanCards({ plans }: { plans: CatalogPlan[] }) {
   return (
@@ -14,7 +15,7 @@ export function PlanCards({ plans }: { plans: CatalogPlan[] }) {
             <p className="mt-1 text-sm text-ink-soft">{p.tagline}</p>
             <p className="mt-5"><span className="font-display text-4xl text-rose-deep">{formatKz(p.priceKz)}</span><span className="text-sm text-ink-soft"> por presente</span></p>
             <ul className="mt-5 flex-1 space-y-2.5 text-sm">
-              {p.features.map((f) => <li key={f} className="flex gap-2"><span className="text-rose-deep" aria-hidden="true">♥</span>{f}</li>)}
+              {p.features.map((f) => <li key={f} className="flex gap-2"><HeartMark className="mt-1 h-3.5 w-3.5 shrink-0 text-rose-deep" />{f}</li>)}
             </ul>
             <Link href="/create" className={`mt-7 ${featured ? 'btn-primary' : 'btn-soft'}`}>Criar com {p.name}</Link>
           </div>

@@ -5,6 +5,7 @@ import type { Experience } from '@lovoria/shared';
 import { API_URL, ApiError } from '@/lib/api';
 import { ExperienceRenderer, type MediaMap } from '@/components/experience/ExperienceRenderer';
 import { Logo } from '@/components/Logo';
+import { EnvelopeIcon } from '@/components/experience/ornaments';
 
 type State = { s: 'loading' } | { s: 'ready'; exp: Experience; media: MediaMap } | { s: 'locked' } | { s: 'gone'; text: string } | { s: 'error'; text: string };
 
@@ -45,7 +46,7 @@ export function GiftView({ slug }: { slug: string }) {
         if (!res.ok) return setCodeErr(data?.error?.message ?? 'Código incorreto.');
         sessionStorage.setItem(key, data.accessToken); setState({ s: 'loading' }); void load(data.accessToken);
       }}>
-        <div className="text-4xl text-rose-deep" aria-hidden="true">✉</div>
+        <EnvelopeIcon className="mx-auto h-10 w-14 text-rose-deep" />
         <h1 className="mt-2 text-2xl">Este presente tem um código</h1>
         <p className="mt-1 text-sm text-ink-soft">Peça o código a quem lhe enviou o presente.</p>
         <input className="input mt-5 text-center tracking-widest" value={code} onChange={(e) => setCode(e.target.value)} aria-label="Código do presente" autoComplete="off" />
