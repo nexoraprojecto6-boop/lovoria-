@@ -4,7 +4,7 @@ services:
     runtime: node
     plan: free
     buildCommand: pnpm install --frozen-lockfile --prod=false && pnpm --filter @lovoria/api db:generate && pnpm --filter @lovoria/api build
-    startCommand: pnpm --filter @lovoria/api start
+    startCommand: pnpm --filter @lovoria/api exec prisma db push && pnpm --filter @lovoria/api start
     envVars:
       - key: NODE_ENV
         value: production
