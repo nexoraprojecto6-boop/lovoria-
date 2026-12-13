@@ -8,3 +8,4 @@ export * from './generators/local';
 export * from './orchestration/limiter';
 export * from './orchestration/service';
 export * from './orchestration/orchestrator';
+export * from './design';

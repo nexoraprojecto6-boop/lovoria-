@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { LANGUAGES, PLAN_CODES } from './constants';
 import { experienceSchema } from './experience';
+import { MOODS, PHOTO_STYLES, designSchema } from './design';
 
 export const emailSchema = z.string().trim().toLowerCase().email('Email inválido').max(160);
 export const passwordSchema = z
@@ -45,6 +46,12 @@ export const personalizationSchema = z.object({
   opening: experienceSchema.shape.opening.optional(),
   messageStyle: z.enum(['script', 'serif', 'handwritten', 'plain']).optional(),
   musicMediaId: z.string().max(64).nullish(),
+  /** Música independente do tema: automática, por humor (à escolha) ou ficheiro do cliente (musicMediaId). */
+  music: z.object({ mode: z.enum(['auto', 'mood', 'upload']).default('auto'), mood: z.enum(MOODS).optional(), volume: z.number().int().min(5).max(100).optional() }).optional(),
+  /** Como as fotografias são mostradas; se omitido, o DNA do presente decide. */
+  photoStyle: z.enum(PHOTO_STYLES).optional(),
+  /** Emitido e guardado pelo servidor (nunca aceite do cliente): mantém o design único do projeto estável. */
+  design: designSchema.optional(),
 });
 export type Personalization = z.infer<typeof personalizationSchema>;
 

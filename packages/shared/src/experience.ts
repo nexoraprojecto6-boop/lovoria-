@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { PlanCode } from './constants';
+import { designSchema } from './design';
 
 /**
  * Esquema do motor de experiências.
@@ -91,6 +92,8 @@ export const experienceSchema = z.object({
   animation: z.enum(ANIMATIONS).default('gentle'),
   opening: z.enum(OPENINGS).default('envelope'),
   musicMediaId: mediaId.optional(),
+  /** DNA visual único do presente (opcional: experiências antigas continuam válidas). */
+  design: designSchema.optional(),
   blocks: z.array(blockSchema).min(1).max(60),
 });
 export type Experience = z.infer<typeof experienceSchema>;
