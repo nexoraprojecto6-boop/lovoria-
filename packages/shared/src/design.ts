@@ -108,6 +108,13 @@ export const designSchema = z.object({
   /** Matiz base (0–359) usado para brilhos e sombras coloridas. */
   hue: z.number().int().min(0).max(359),
   /** Paleta própria deste design: [fundo, papel, destaque, profundo]. Guardada para não mudar entre pré-visualizações. */
+  /** Decoração criada pela IA: SVG só como data URI (mostrado em <img>). */
+  art: z.object({
+    corners: z.array(z.string().max(9000).regex(/^data:image\/svg\+xml;base64,[A-Za-z0-9+/=]+$/)).max(4),
+    particle: z.string().max(9000).regex(/^data:image\/svg\+xml;base64,[A-Za-z0-9+/=]+$/).optional(),
+    motion: z.enum(['float', 'twinkle', 'sway', 'fall']),
+    phrases: z.array(z.string().max(90)).max(6),
+  }).optional(),
   palette: z.array(z.string().regex(/^#[0-9a-fA-F]{6}$/)).length(4),
   /** Música de fundo: sempre existe. 'generative' = ambiente sintetizado no browser (livre de direitos). */
   audio: z.object({
