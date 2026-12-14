@@ -342,6 +342,24 @@ function Opening({ cover, exp, media, onOpen, onGesture }: { cover: Cover | unde
           <span className="lov-body absolute -bottom-9 left-0 right-0 text-sm font-semibold" style={{ color: 'var(--lov-deep)' }}>{open ? '' : label}</span>
         </button>
       )}
+      {exp.opening === 'box' && (
+        <button onClick={go} disabled={open} aria-label={label} className="group flex flex-col items-center gap-6">
+          <span className={`lov-box ${open ? 'is-open' : ''}`}>
+            <span className="lov-box-card absolute inset-x-6 top-4 grid h-32 place-items-center rounded-lg bg-white shadow-soft" style={{ color: 'var(--lov-deep)' }}><HeartMark className="h-9 w-9" /></span>
+            <svg viewBox="0 0 224 192" className="absolute inset-0 h-full w-full drop-shadow-xl" aria-hidden="true">
+              <rect x="16" y="78" width="192" height="106" rx="8" fill="var(--lov-accent)" />
+              <rect x="102" y="78" width="20" height="106" fill="var(--lov-deep)" opacity=".92" />
+              <g className="lov-box-lid">
+                <rect x="8" y="46" width="208" height="38" rx="8" fill="var(--lov-deep)" />
+                <rect x="102" y="46" width="20" height="38" fill="var(--lov-accent)" />
+                <path d="M112 46c-10-24-40-26-34-12 5 11 28 12 34 12zM112 46c10-24 40-26 34-12-5 11-28 12-34 12z" fill="none" stroke="var(--lov-accent)" strokeWidth="9" strokeLinecap="round" />
+                <circle cx="112" cy="44" r="8" fill="var(--lov-accent)" />
+              </g>
+            </svg>
+          </span>
+          <span className="lov-body text-sm font-semibold" style={{ color: 'var(--lov-deep)' }}>{open ? '' : label}</span>
+        </button>
+      )}
       {exp.opening === 'seal' && (
         <button onClick={go} disabled={open} aria-label={label} className="group flex flex-col items-center gap-3">
           <WaxSeal kind={seal} className={`h-28 w-28 drop-shadow-xl transition duration-700 ${open ? 'scale-150 opacity-0' : 'group-hover:scale-105'}`} />

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Logo } from './Logo';
+import { DeveloperProfile } from './DeveloperProfile';
 
 export function SiteFooter() {
   return (
@@ -14,6 +15,7 @@ export function SiteFooter() {
         <FooterCol title="Confiança" links={[['Privacidade', '/privacidade'], ['Termos de utilização', '/termos'], ['Perguntas frequentes', '/#perguntas']]} />
       </div>
       <div className="border-t border-rose-soft/40 py-5 text-center text-xs text-ink-soft">© {new Date().getFullYear()} LOVORIA. Todos os direitos reservados.</div>
+      <DeveloperProfile />
     </footer>
   );
 }

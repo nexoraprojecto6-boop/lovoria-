@@ -4,6 +4,7 @@ import { PAYMENT_STATUS_LABELS, formatKz, type PaymentStatus } from '@lovoria/sh
 import { api } from '@/lib/api';
 import { errMsg, formatDate } from '@/lib/utils';
 import { ConfirmDialog } from '@/components/ui/Confirm';
+import { PaymentReview } from './PaymentReview';
 import { ErrorBox, Field, Skeleton, StatusBadge } from '@/components/ui/misc';
 import { useToast } from '@/components/ui/Toast';
 import { useApi } from './hooks';
@@ -45,11 +46,12 @@ export function Commerce() {
           <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"><span className="font-mono">{c.code}</span><span>{c.percentOff ? `${c.percentOff}%` : formatKz(c.amountOffKz ?? 0)}</span><span className="text-ink-soft">{c.redeemed}/{c.maxRedemptions ?? '∞'} usos{c.expiresAt && ` · até ${formatDate(c.expiresAt)}`}</span>
             <button className="text-rose-deep underline" onClick={() => void run(() => api(`/admin/coupons/${c.id}`, { method: 'PATCH', body: { active: !c.active } }), c.active ? 'Cupão desativado.' : 'Cupão ativado.')}>{c.active ? 'Desativar' : 'Ativar'}</button></li>))}</ul></section>
 
+      <PaymentReview onChanged={() => pays.reload?.()} />
       <section className="space-y-3"><div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-2xl">Pagamentos e transações</h2>
         <select className="input w-52" value={pf} onChange={(e) => setPf(e.target.value)} aria-label="Filtrar por estado"><option value="">Todos</option>{(Object.keys(PAYMENT_STATUS_LABELS) as PaymentStatus[]).map((s) => <option key={s} value={s}>{PAYMENT_STATUS_LABELS[s]}</option>)}</select></div>
         <div className="overflow-x-auto rounded-xl2 border border-rose-soft/40 bg-white shadow-soft"><table className="w-full min-w-[820px] text-left text-sm"><thead className="bg-blush/60 text-ink-soft"><tr>{['Referência', 'Cliente', 'Presente', 'Plano', 'Valor', 'Fornecedor', 'Estado', 'Data', ''].map((h) => <th key={h} className="px-4 py-3 font-medium">{h}</th>)}</tr></thead>
           <tbody>{pays.data?.payments.map((p) => (<tr key={p.id} className="border-t border-rose-soft/30"><td className="px-4 py-3 font-mono text-xs">{p.reference}</td><td className="px-4 py-3">{p.user.email}</td><td className="px-4 py-3">{p.project?.title ?? '—'}</td><td className="px-4 py-3">{p.planCode}</td><td className="px-4 py-3">{formatKz(p.amountKz)}</td><td className="px-4 py-3">{p.provider}</td><td className="px-4 py-3"><StatusBadge status={p.status} label={PAYMENT_STATUS_LABELS[p.status]} /></td><td className="px-4 py-3">{formatDate(p.createdAt)}</td>
-            <td className="space-x-2 whitespace-nowrap px-4 py-3 text-right">{p.status === 'PENDING' && p.provider === 'manual' && <button className="text-rose-deep underline" onClick={() => setAct({ p, kind: 'confirm' })}>Confirmar</button>}{p.status === 'PENDING' && <button className="text-ruby underline" onClick={() => setAct({ p, kind: 'fail' })}>Marcar falhado</button>}{p.status === 'CONFIRMED' && <button className="text-ruby underline" onClick={() => setAct({ p, kind: 'refund' })}>Reembolsar</button>}</td></tr>))}</tbody></table></div></section>
+            <td className="space-x-2 whitespace-nowrap px-4 py-3 text-right">{(p.status === 'PENDING' || p.status === 'SUBMITTED') && <button className="text-ruby underline" onClick={() => setAct({ p, kind: 'fail' })}>Marcar falhado</button>}{p.status === 'CONFIRMED' && <button className="text-ruby underline" onClick={() => setAct({ p, kind: 'refund' })}>Reembolsar</button>}</td></tr>))}</tbody></table></div></section>
 
       <ConfirmDialog open={!!act} title={act?.kind === 'confirm' ? 'Confirmar pagamento?' : act?.kind === 'refund' ? 'Registar reembolso?' : 'Marcar como falhado?'}
         message={act?.kind === 'confirm' ? `Confirme apenas se já recebeu ${formatKz(act.p.amountKz)} com a referência ${act.p.reference}. A ação fica registada.` : act?.kind === 'refund' ? 'O presente será despublicado. A devolução do dinheiro é feita fora da plataforma.' : 'O pedido deixa de poder ser confirmado.'}

@@ -8,6 +8,7 @@ import { ConfirmDialog } from '@/components/ui/Confirm';
 import { useToast } from '@/components/ui/Toast';
 import type { StepProps } from './types';
 import { HeartMark } from '@/components/experience/ornaments';
+import { PaymentPanel } from '@/components/pay/PaymentPanel';
 
 interface Checkout { payment: { id: string; reference: string; status: PaymentStatus; planName: string; listPriceKz: number; discountKz: number; amountKz: number }; charge: { instructions: string } | null }
 interface Pay { id: string; reference: string; status: PaymentStatus; planCode: string; amountKz: number; createdAt: string }
@@ -20,7 +21,10 @@ export function StepPublish({ project, plans, reload, setProject, back }: StepPr
   const [busy, setBusy] = useState(false); const [error, setError] = useState<{ message: string; details?: string[] } | null>(null);
   const [passcode, setPasscode] = useState(''); const [days, setDays] = useState(365);
   const [published, setPublished] = useState<{ url: string; slug: string } | null>(project.gift?.status === 'ACTIVE' ? { slug: project.gift.slug, url: `${typeof window !== 'undefined' ? window.location.origin : ''}/g/${project.gift.slug}` } : null);
-  const [confirmUn, setConfirmUn] = useState(false);
+  const [confirmUn, setConfirmUn] = useState(false); const [changePlan, setChangePlan] = useState(false);
+  useEffect(() => { if (project.gift?.status === 'ACTIVE') setPublished({ slug: project.gift.slug, url: `${window.location.origin}/g/${project.gift.slug}` }); }, [project.gift]);
+  const activePay = payments.find((p) => p.status === 'PENDING' || p.status === 'SUBMITTED');
+  const activePayId = checkout?.payment.status === 'PENDING' ? checkout.payment.id : activePay?.id;
 
   useEffect(() => { api<{ payments: Pay[] }>(`/projects/${project.id}/payments`).then((r) => setPayments(r.payments)).catch(() => undefined); }, [project.id, project.status]);
 
@@ -30,7 +34,7 @@ export function StepPublish({ project, plans, reload, setProject, back }: StepPr
     setError(null); setBusy(true);
     try {
       const r = await api<Checkout>(`/projects/${project.id}/checkout`, { body: { planCode: plan, couponCode: coupon || undefined } });
-      setCheckout(r); await reload();
+      setCheckout(r); setChangePlan(false); setPayments((x) => [{ id: r.payment.id, reference: r.payment.reference, status: r.payment.status, planCode: plan, amountKz: r.payment.amountKz, createdAt: new Date().toISOString() }, ...x.filter((y) => y.status !== 'PENDING')]); await reload();
       toast(r.payment.status === 'CONFIRMED' ? 'success' : 'info', r.payment.status === 'CONFIRMED' ? 'Total de 0 Kz: pedido concluído.' : 'Pedido criado. Siga as instruções de pagamento.');
     } catch (e) { fail(e); } finally { setBusy(false); }
   };
@@ -49,9 +53,9 @@ export function StepPublish({ project, plans, reload, setProject, back }: StepPr
     <div className="space-y-6">
       {error && <ErrorBox message={[error.message, ...(error.details ?? [])].join(' — ')} />}
 
-      {!paid && (
+      {!paid && (!activePayId || changePlan) && (
         <section className="card space-y-5">
-          <div><h2 className="text-2xl">Escolha o plano</h2><p className="text-sm text-ink-soft">Pagamento único. O presente só é publicado depois de o pagamento ser confirmado.</p></div>
+          <div><h2 className="text-2xl">Escolha o plano</h2><p className="text-sm text-ink-soft">Pagamento único por Multicaixa Express ou KWiK. O link só é libertado depois de a nossa equipa confirmar o pagamento.</p></div>
           <div className="grid gap-4 md:grid-cols-3">
             {plans.map((p) => (
               <label key={p.code} className={`cursor-pointer rounded-xl2 border p-5 transition ${plan === p.code ? 'border-rose-deep bg-blush/50 shadow-soft' : 'border-rose-soft/60 bg-white'}`}>
@@ -66,14 +70,11 @@ export function StepPublish({ project, plans, reload, setProject, back }: StepPr
         </section>
       )}
 
-      {!paid && checkout && checkout.payment.status === 'PENDING' && (
-        <section className="card space-y-3" aria-live="polite">
-          <h3 className="text-xl">Pedido {checkout.payment.reference}</h3>
-          <p>Plano {checkout.payment.planName}: <strong>{formatKz(checkout.payment.amountKz)}</strong>{checkout.payment.discountKz > 0 && <span className="text-sm text-ink-soft"> (desconto de {formatKz(checkout.payment.discountKz)})</span>}</p>
-          <p className="whitespace-pre-line rounded-xl bg-blush/60 p-4 text-sm">{checkout.charge?.instructions}</p>
-          <p className="text-sm text-ink-soft">Assim que o pagamento for confirmado, volte aqui e carregue em «Verificar pagamento».</p>
-          <button className="btn-soft" onClick={() => void check()}>Verificar pagamento</button>
-        </section>
+      {!paid && activePayId && !changePlan && (
+        <>
+          <PaymentPanel key={activePayId} paymentId={activePayId} onConfirmed={() => { void reload(); }} />
+          {activePay?.status !== 'SUBMITTED' && checkout?.payment.status !== 'SUBMITTED' && <div className="text-center"><button className="text-sm text-rose-deep underline" onClick={() => setChangePlan(true)}>Mudar de plano</button></div>}
+        </>
       )}
 
       {paid && (

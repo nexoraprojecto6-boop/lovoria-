@@ -5,14 +5,14 @@ const API = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
 
 export interface CatalogTemplate {
   slug: string; name: string; description: string; style: string; minPlan: 'ESSENTIAL' | 'PREMIUM' | 'EXCLUSIVE'; features: string[];
-  category: { slug: string; name: string }; palette: string[]; theme: string; decorations: string[];
+  category: { slug: string; name: string }; palette: string[]; theme: string; decorations: string[]; coverUrl?: string | null;
 }
 export interface CatalogPlan { code: 'ESSENTIAL' | 'PREMIUM' | 'EXCLUSIVE'; name: string; priceKz: number; tagline: string; features: string[] }
 
 const staticTemplates = (): CatalogTemplate[] => TEMPLATES.map((t) => ({
   slug: t.slug, name: t.name, description: t.description, style: t.style, minPlan: t.minPlan, features: t.features,
   category: { slug: t.categorySlug, name: CATEGORIES.find((c) => c.slug === t.categorySlug)?.name ?? t.categorySlug },
-  palette: t.config.defaultPalette, theme: t.config.defaultTheme, decorations: t.config.defaultDecorations,
+  palette: t.config.defaultPalette, theme: t.config.defaultTheme, decorations: t.config.defaultDecorations, coverUrl: t.coverUrl,
 }));
 
 async function get<T>(path: string): Promise<T | null> {
@@ -27,7 +27,7 @@ export async function getTemplates(): Promise<CatalogTemplate[]> {
   const data = await get<{ templates: any[] }>('/templates');
   if (!data?.templates?.length) return staticTemplates();
   return data.templates.map((t) => ({
-    slug: t.slug, name: t.name, description: t.description, style: t.style, minPlan: t.minPlan, features: t.features, category: t.category,
+    slug: t.slug, name: t.name, description: t.description, style: t.style, minPlan: t.minPlan, features: t.features, category: t.category, coverUrl: t.coverUrl,
     palette: t.config?.defaultPalette ?? ['#F8E8ED', '#FFFFFF', '#D88AA5'], theme: t.config?.defaultTheme ?? 'romantic', decorations: t.config?.defaultDecorations ?? ['hearts'],
   }));
 }

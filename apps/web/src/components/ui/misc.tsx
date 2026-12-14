@@ -31,7 +31,7 @@ export function Field({ label, error, hint, children }: { label: string; error?:
 const STATUS_STYLE: Record<string, string> = {
   DRAFT: 'bg-blush text-ink-soft', IN_CREATION: 'bg-blush text-rose-deep', AWAITING_PAYMENT: 'bg-gold-soft/60 text-[#7a5b24]', PAID: 'bg-emerald-50 text-emerald-700',
   PUBLISHED: 'bg-rose-deep text-white', EXPIRED: 'bg-ink/10 text-ink-soft', ARCHIVED: 'bg-ink/10 text-ink-soft',
-  PENDING: 'bg-gold-soft/60 text-[#7a5b24]', CONFIRMED: 'bg-emerald-50 text-emerald-700', FAILED: 'bg-ruby/10 text-ruby', REFUNDED: 'bg-ink/10 text-ink-soft', CANCELLED: 'bg-ink/10 text-ink-soft',
+  PENDING: 'bg-gold-soft/60 text-[#7a5b24]', SUBMITTED: 'bg-blush text-rose-deep', CONFIRMED: 'bg-emerald-50 text-emerald-700', FAILED: 'bg-ruby/10 text-ruby', REFUNDED: 'bg-ink/10 text-ink-soft', CANCELLED: 'bg-ink/10 text-ink-soft',
   ACTIVE: 'bg-emerald-50 text-emerald-700', BLOCKED: 'bg-ruby/10 text-ruby',
 };
 export const StatusBadge = ({ status, label }: { status: string; label: string }) => <span className={cn('badge', STATUS_STYLE[status] ?? 'bg-blush text-ink')}>{label}</span>;
