@@ -4,6 +4,7 @@ import { TemplateCard } from '@/components/TemplateCard';
 import { PlanCards } from '@/components/PlanCards';
 import { HeroDemo } from '@/features/home/HeroDemo';
 import { Faq } from '@/features/home/Faq';
+import { categoryPhoto } from '@/lib/category-photos';
 import { categoryList, getPlans, getTemplates } from '@/lib/catalog';
 
 export const revalidate = 60;
@@ -69,6 +70,7 @@ export default async function Home() {
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {categories.map((c) => (
             <Link key={c.slug} href={`/templates?categoria=${c.slug}`} className="rounded-xl2 border border-rose-soft/40 bg-white p-6 shadow-soft transition hover:border-rose-deep hover:shadow-lift">
+              <img src={categoryPhoto(c.slug)} alt="" loading="lazy" className="mb-4 h-44 w-full rounded-xl object-cover" />
               <h3 className="text-xl">{c.name}</h3>
               <p className="mt-2 text-sm text-ink-soft">{c.description}</p>
             </Link>

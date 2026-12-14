@@ -11,6 +11,7 @@ import { FxText, useInView } from './FxText';
 import { Corners, EnvelopeIcon, HeartMark, MutedNoteIcon, NoteIcon, SectionDivider, WaxSeal } from './ornaments';
 
 export type MediaMap = Record<string, { kind: string; url: string }>;
+import { AiArt, Interlude, MakeOne, Prelude } from './Journey';
 type Cover = Extract<Block, { type: 'cover' }>;
 
 // ---------------------------------------------------------------------------
@@ -385,6 +386,7 @@ export function ExperienceRenderer({ experience, media, contained = false }: { e
   const exp = useMemo(() => sanitizeDeep(experience), [experience]);
   const design = exp.design;
   const [opened, setOpened] = useState(false);
+  const [departed, setDeparted] = useState(false);
   const music = useBackgroundMusic({ userUrl: exp.musicMediaId ? media[exp.musicMediaId]?.url : undefined, audio: design?.audio, mood: design?.mood });
   const { reset } = music;
   useDesignFonts(design?.fontPair);
@@ -399,7 +401,7 @@ export function ExperienceRenderer({ experience, media, contained = false }: { e
   const ctx = useMemo<DesignCtx>(() => design ? { fx: design.textFx, reveal: design.reveal, corner: design.corner, divider: design.divider, seal: design.seal, photo: design.photoStyle } : DEFAULT_DESIGN, [design]);
   const duck = useMemo<MediaDuck>(() => ({ suspend: music.suspendForMedia, resume: music.resumeAfterMedia }), [music.suspendForMedia, music.resumeAfterMedia]);
 
-  useEffect(() => { setOpened(false); reset(); }, [exp, reset]);
+  useEffect(() => { setOpened(false); setDeparted(false); reset(); }, [exp, reset]);
 
   return (
     <DesignContext.Provider value={ctx}>
@@ -407,15 +409,18 @@ export function ExperienceRenderer({ experience, media, contained = false }: { e
         <div className={`lov-body relative isolate overflow-x-clip ${contained ? 'min-h-[560px]' : 'min-h-[100svh]'}`} style={{ ...vars, fontFamily: 'var(--lov-font-body)', background: `linear-gradient(180deg, ${exp.palette[0]}, ${exp.palette[1]} 60%, ${exp.palette[0]})`, color: '#3A2830' }} lang={exp.language}>
           {design && design.texture !== 'none' && <div className={`lov-tex lov-tex-${design.texture}`} aria-hidden="true" />}
           <Decorations ambient={design?.ambient} legacy={exp.decorations} animation={exp.animation} seed={design ? design.hue * 7 + 13 : 97} />
+          {design?.art && <AiArt art={design.art} contained={contained} />}
           <div className="relative z-[1]">
-            {!opened ? <Opening cover={cover} exp={exp} media={media} onGesture={music.start} onOpen={() => setOpened(true)} /> : (
+            {!departed ? <Prelude phrase={design?.art?.phrases[0]} seed={design?.dna ?? exp.title} lang={exp.language} onDone={() => setDeparted(true)} /> : !opened ? <Opening cover={cover} exp={exp} media={media} onGesture={music.start} onOpen={() => setOpened(true)} /> : (
               <div style={{ animation: 'lov-rise .9s both' }}>
                 {rest.map((b, i) => (
                   <div key={b.id}>
                     {i > 0 && design && b.type !== 'closing' && <SectionDivider kind={design.divider} className="mt-2 opacity-80" />}
+                    {i % 2 === 1 && b.type !== 'closing' && <Interlude phrases={design?.art?.phrases.slice(1)} seed={design?.dna ?? exp.title} lang={exp.language} i={i} />}
                     <BlockView b={b} exp={exp} media={media} />
                   </div>
                 ))}
+                {!contained && <MakeOne lang={exp.language} />}
               </div>
             )}
           </div>
