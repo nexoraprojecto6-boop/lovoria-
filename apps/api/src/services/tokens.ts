@@ -40,3 +40,26 @@ export function verifyMediaSignature(mediaId: string, exp: number, scope: string
   if (!Number.isFinite(exp) || exp * 1000 < now) return false;
   return safeEqualHex(mediaSig(mediaId, exp, scope), sig);
 }
+
+// ---- URL assinada do comprovativo de pagamento (curta duração; só o dono e o administrador a recebem) ----
+const proofSig = (paymentId: string, exp: number) => hmacHex(`${getEnv().JWT_ACCESS_SECRET}:proof`, `${paymentId}.${exp}`);
+export function signProofUrl(paymentId: string, ttlSeconds = 600, now = Date.now()): string {
+  const exp = Math.floor(now / 1000) + ttlSeconds;
+  return `${getEnv().API_PUBLIC_URL}/payments/${encodeURIComponent(paymentId)}/proof?e=${exp}&s=${proofSig(paymentId, exp)}`;
+}
+export function verifyProofSignature(paymentId: string, exp: number, sig: string, now = Date.now()): boolean {
+  if (!Number.isFinite(exp) || exp * 1000 < now) return false;
+  return safeEqualHex(proofSig(paymentId, exp), sig);
+}
+
+// ---- Envio por partes (uploads grandes): o token guarda o que foi acordado no início ----
+export interface UploadTicket { pid: string; uid: string; name: string; size: number; total: number; chunk: number; intent: 'auto' | 'audio'; jid: string }
+export function signUploadTicket(t: UploadTicket): string {
+  return jwt.sign(t, getEnv().JWT_ACCESS_SECRET, { expiresIn: '6h', algorithm: 'HS256', issuer: 'lovoria', audience: 'upload' });
+}
+export function verifyUploadTicket(token: string): UploadTicket | null {
+  try {
+    const d = jwt.verify(token, getEnv().JWT_ACCESS_SECRET, { algorithms: ['HS256'], issuer: 'lovoria', audience: 'upload' }) as jwt.JwtPayload & UploadTicket;
+    return { pid: d.pid, uid: d.uid, name: d.name, size: d.size, total: d.total, chunk: d.chunk, intent: d.intent, jid: d.jid };
+  } catch { return null; }
+}

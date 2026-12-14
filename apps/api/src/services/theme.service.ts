@@ -1,7 +1,7 @@
 import { randomInt } from 'node:crypto';
 import { Prisma, type PrismaClient } from '@prisma/client';
 import {
-  applyTexts, audioFor, experienceSchema, fixNames, limitExperience, listTexts, moodFromTheme, organizeExperienceTexts, personalizationSchema, sanitizeDeep,
+  applyTexts, audioFor, experienceSchema, inferDecoration, fixNames, limitExperience, listTexts, moodFromTheme, organizeExperienceTexts, personalizationSchema, sanitizeDeep,
   type DesignPreference, type DesignSpec, type Experience, type Mood, type Personalization,
 } from '@lovoria/shared';
 import { axesDistance, generateDesign, type GeneratedDesign } from '@lovoria/templates';
@@ -72,7 +72,9 @@ export interface FinalizeOptions {
  * Experiência final de um projeto: composição + texto organizado/limitado + design único (guardado no projeto)
  * + música. Nunca altera fotografias, vídeos ou áudios.
  */
-export async function finalizeProjectExperience(p: FullProject, opts: FinalizeOptions = {}): Promise<{ experience: Experience; warnings: string[] }> {
+export interface DecorationInfo { mode: 'ai' | 'local'; reason: string }
+
+export async function finalizeProjectExperience(p: FullProject, opts: FinalizeOptions = {}): Promise<{ experience: Experience; warnings: string[]; decoration?: DecorationInfo }> {
   const db = getDb();
   const warnings: string[] = [];
   const pers = personalizationSchema.parse(p.personalization ?? {});
@@ -102,12 +104,22 @@ export async function finalizeProjectExperience(p: FullProject, opts: FinalizeOp
   // 3) Design único (guardado em personalization.design para não mudar entre pré-visualizações).
   let design: DesignSpec | undefined = opts.reroll ? undefined : (pers.design ?? exp.design);
   let issued = false;
+  let decoration: DecorationInfo | undefined;
   if (!design) {
-    let prefer: DesignPreference | undefined;
+    // O backend sabe decorar: motor local (ocasião + parentesco + mensagem) e, com consentimento, a IA escolhe por cima.
+    const texts = context.texts.map((t) => t.body).filter(Boolean);
+    const plan = inferDecoration({ occasion: p.occasion, relationship: p.relationship, texts, tone: opts.tone });
+    let prefer: DesignPreference = plan.prefer;
+    let mood: Mood = plan.mood;
+    decoration = { mode: 'local', reason: plan.reason };
     if (service) {
-      try { prefer = await adviseDesign(service, context as AIContext, { tone: opts.tone }); } catch { warnings.push('A IA não sugeriu decoração; foi usada a composição automática.'); }
+      try {
+        const adv = await adviseDesign(service, { ...context, excerpt: texts.join(' ') }, { tone: opts.tone });
+        prefer = { ...plan.prefer, ...adv.preference };
+        mood = adv.preference.mood ?? plan.mood;
+        decoration = { mode: 'ai', reason: adv.reason || plan.reason };
+      } catch { warnings.push('A IA não sugeriu decoração; foi usado o motor local do LOVORIA.'); }
     }
-    const mood = prefer?.mood ?? moodFromTheme(exp.theme);
     design = (await issueUniqueDesign(db, mood, { projectId: p.id, prefer })).design;
     issued = true;
   }
@@ -120,5 +132,5 @@ export async function finalizeProjectExperience(p: FullProject, opts: FinalizeOp
   const palette = pers.palette ?? design.palette;
 
   const experience = experienceSchema.parse({ ...exp, design, palette });
-  return { experience, warnings };
+  return { experience, warnings, decoration };
 }

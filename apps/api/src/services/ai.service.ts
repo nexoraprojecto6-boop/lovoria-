@@ -1,7 +1,7 @@
 import {
   AIOrchestrator, AIProviderFactory, AIService, SlidingWindowLimiter, type AIContext, type ProviderEnv,
 } from '@lovoria/ai-engine';
-import type { Language, PlanCode } from '@lovoria/shared';
+import { RELATIONSHIP_LABELS, type Language, type PlanCode } from '@lovoria/shared';
 import { getEnv } from '../config/env';
 import { logger } from '../utils/logger';
 import type { FullProject } from './projects.service';
@@ -46,7 +46,7 @@ export function buildAIContext(p: FullProject): { context: AIContext; refToMedia
   return {
     refToMediaId,
     context: {
-      language: p.language as Language, giverName: p.giverName, receiverName: p.receiverName, occasion: p.occasion, specialDate: fromDate(p.specialDate),
+      language: p.language as Language, giverName: p.giverName, receiverName: p.receiverName, relationship: RELATIONSHIP_LABELS[p.relationship] ?? (p.relationship || undefined), occasion: p.occasion, specialDate: fromDate(p.specialDate),
       title: p.title, introMessage: p.introMessage ?? undefined, templateName: tpl.name, templateStyle: tpl.style, planCode: p.planCode as PlanCode,
       texts: content.texts.filter((t) => t.body).map((t) => ({ kind: t.kind, title: t.title, body: t.body, date: t.date })), media,
     },

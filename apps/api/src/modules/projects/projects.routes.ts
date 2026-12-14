@@ -63,6 +63,7 @@ projectsRouter.patch('/:id', asyncHandler(async (req, res) => {
   const data: Prisma.ProjectUpdateInput = {};
   if (body.giverName !== undefined) data.giverName = body.giverName;
   if (body.receiverName !== undefined) data.receiverName = body.receiverName;
+  if (body.relationship !== undefined) data.relationship = body.relationship;
   if (body.occasion !== undefined) data.occasion = body.occasion;
   if (body.title !== undefined) data.title = body.title;
   if (body.language !== undefined) data.language = body.language;
@@ -78,6 +79,7 @@ projectsRouter.patch('/:id', asyncHandler(async (req, res) => {
   if (body.aiConsent !== undefined) data.aiConsent = body.aiConsent;
   if (body.planCode !== undefined && body.planCode !== p.planCode) {
     if (p.status === 'PAID' || p.status === 'PUBLISHED') throw conflict('O plano não pode ser alterado depois do pagamento');
+    if (await getDb().payment.findFirst({ where: { projectId: p.id, status: 'SUBMITTED' }, select: { id: true } })) throw conflict('O plano não pode ser alterado com um comprovativo em verificação');
     data.planCode = body.planCode;
   }
   if (body.experience !== undefined) data.experience = body.experience === null ? Prisma.DbNull : (body.experience as Prisma.InputJsonValue);
@@ -121,7 +123,7 @@ projectsRouter.post('/:id/duplicate', asyncHandler(async (req, res) => {
   const copy = await db.project.create({
     data: {
       userId: src.userId, templateId: src.templateId, planCode: src.template.minPlan, status: 'IN_CREATION', title: `${src.title} (cópia)`.slice(0, 120),
-      giverName: src.giverName, receiverName: src.receiverName, occasion: src.occasion, specialDate: src.specialDate, language: src.language,
+      giverName: src.giverName, receiverName: src.receiverName, relationship: src.relationship, occasion: src.occasion, specialDate: src.specialDate, language: src.language,
       introMessage: src.introMessage, content: src.content as Prisma.InputJsonValue, personalization: src.personalization as Prisma.InputJsonValue, aiConsent: src.aiConsent,
     },
   });
@@ -176,8 +178,8 @@ projectsRouter.post('/:id/design', asyncHandler(async (req, res) => {
     res.status(429).json({ error: { code: 'RATE_LIMITED', message: 'Pediu muitas decorações novas. Tente mais tarde.' } });
     return;
   }
-  const { experience, warnings } = await finalizeProjectExperience(p, { reroll: true });
-  res.status(201).json({ design: experience.design, warnings });
+  const { experience, warnings, decoration } = await finalizeProjectExperience(p, { reroll: true });
+  res.status(201).json({ design: experience.design, warnings, decoration });
 }));
 
 projectsRouter.post('/:id/ai', asyncHandler(async (req, res) => {

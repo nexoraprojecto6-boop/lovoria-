@@ -8,7 +8,9 @@ import { getDb } from '../../db';
 import { me, requireAdmin } from '../../middleware/auth';
 import { asyncHandler, pageParams, param, parse } from '../../utils/http';
 import { conflict, forbidden, notFound } from '../../utils/errors';
-import { confirmPayment, failPayment, refundPayment } from '../../services/payments/payments.service';
+import { confirmManualPayment, failPayment, refundPayment, rejectProof } from '../../services/payments/payments.service';
+import { signProofUrl } from '../../services/tokens';
+import { strictAdminLimiter } from '../../middleware/rate-limit';
 import { getPlans, getSettings, updateSettings } from '../../services/settings';
 
 export const adminRouter = Router();
@@ -167,17 +169,28 @@ adminRouter.get('/payments', asyncHandler(async (req, res) => {
   const { skip, take, page, size } = pageParams(req.query);
   const status = typeof req.query.status === 'string' ? req.query.status : undefined;
   const where: Prisma.PaymentWhereInput = status ? { status: status as never } : {};
-  const [total, rows] = await Promise.all([getDb().payment.count({ where }), getDb().payment.findMany({ where, skip, take, orderBy: { createdAt: 'desc' }, include: { user: { select: { email: true } }, project: { select: { id: true, title: true } } } })]);
-  res.json({ total, page, size, payments: rows.map((p) => ({ id: p.id, reference: p.reference, status: p.status, provider: p.provider, planCode: p.planCode, listPriceKz: p.listPriceKz, discountKz: p.discountKz, amountKz: p.amountKz, createdAt: p.createdAt, confirmedAt: p.confirmedAt, user: p.user, project: p.project })) });
+  const [total, rows] = await Promise.all([getDb().payment.count({ where }), getDb().payment.findMany({ where, skip, take, orderBy: [{ proofUploadedAt: 'desc' }, { createdAt: 'desc' }], include: { user: { select: { email: true, name: true } }, project: { select: { id: true, title: true } } } })]);
+  res.json({ total, page, size, payments: rows.map((p) => ({
+    id: p.id, reference: p.reference, status: p.status, provider: p.provider, planCode: p.planCode, listPriceKz: p.listPriceKz, discountKz: p.discountKz, amountKz: p.amountKz,
+    createdAt: p.createdAt, confirmedAt: p.confirmedAt, user: p.user, project: p.project,
+    method: p.method, txId: p.txId, attempts: p.proofAttempts, rejectedReason: p.rejectedReason, submittedAt: p.proofUploadedAt,
+    proofUrl: p.proofKey && p.status === 'SUBMITTED' ? signProofUrl(p.id, 600) : null,
+  })) });
 }));
-// Confirmação manual: só disponível com o fornecedor "manual" (reconciliação feita pelo administrador).
-adminRouter.post('/payments/:id/confirm', asyncHandler(async (req, res) => {
+// Confirmação manual: exige comprovativo em verificação, valor igual ao do pedido e o ID conferido no extrato.
+// Ao confirmar, o link do presente é gerado automaticamente.
+adminRouter.post('/payments/:id/confirm', strictAdminLimiter, asyncHandler(async (req, res) => {
   const id = param(req, 'id');
-  const p = await getDb().payment.findUnique({ where: { id } });
-  if (!p) throw notFound('Pagamento não encontrado');
-  if (p.provider !== 'manual') throw forbidden('Este pagamento só pode ser confirmado pelo fornecedor (webhook assinado)');
-  const out = await confirmPayment(id, { source: `admin:${me(req).id}` });
-  await log(me(req).id, 'confirm_manual', 'Payment', id, { amountKz: p.amountKz }); res.json({ payment: { id: out.id, status: out.status } });
+  const body = parse(z.object({ amountKz: z.number().int().min(0), txIdChecked: z.literal(true, { errorMap: () => ({ message: 'Confirme que o ID da transação existe no extrato.' }) }) }), req.body);
+  const out = await confirmManualPayment({ paymentId: id, adminId: me(req).id, amountKz: body.amountKz, txIdChecked: body.txIdChecked });
+  await log(me(req).id, 'confirm_manual', 'Payment', id, { amountKz: body.amountKz, txId: out.payment.providerRef ?? undefined, giftReleased: !!out.gift });
+  res.json({ payment: { id: out.payment.id, status: out.payment.status }, gift: out.gift });
+}));
+adminRouter.post('/payments/:id/reject', strictAdminLimiter, asyncHandler(async (req, res) => {
+  const { reason } = parse(z.object({ reason: z.string().trim().min(3).max(300) }), req.body);
+  const out = await rejectProof(param(req, 'id'), reason);
+  await log(me(req).id, 'reject_proof', 'Payment', out.id, { reason });
+  res.json({ payment: { id: out.id, status: out.status } });
 }));
 adminRouter.post('/payments/:id/fail', asyncHandler(async (req, res) => {
   const out = await failPayment(param(req, 'id')); await log(me(req).id, 'fail', 'Payment', out.id); res.json({ payment: { id: out.id, status: out.status } });

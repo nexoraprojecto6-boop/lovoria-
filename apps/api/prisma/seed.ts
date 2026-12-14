@@ -34,6 +34,7 @@ async function main() {
     const data = {
       name: t.name, description: t.description, style: t.style, minPlan: t.minPlan, features: t.features,
       config: t.config as unknown as Prisma.InputJsonValue, sortOrder: t.sortOrder, categoryId: catIds.get(t.categorySlug)!,
+      ...(t.coverUrl ? { coverUrl: t.coverUrl } : {}),
     };
     await db.template.upsert({ where: { slug: t.slug }, update: data, create: { slug: t.slug, ...data } });
   }

@@ -72,7 +72,7 @@ export function mediaView(m: FullProject['media'][number], scope: 'o' | 'g', ttl
 
 export function projectView(p: FullProject) {
   return {
-    id: p.id, status: p.status, planCode: p.planCode, title: p.title, giverName: p.giverName, receiverName: p.receiverName, occasion: p.occasion,
+    id: p.id, status: p.status, planCode: p.planCode, title: p.title, giverName: p.giverName, receiverName: p.receiverName, relationship: p.relationship, occasion: p.occasion,
     specialDate: fromDate(p.specialDate) ?? '', language: p.language, introMessage: p.introMessage ?? '', content: p.content, personalization: p.personalization,
     experience: p.experience, aiConsent: p.aiConsent, createdAt: p.createdAt, updatedAt: p.updatedAt,
     template: { slug: p.template.slug, name: p.template.name, style: p.template.style, minPlan: p.template.minPlan, category: p.template.category.name, features: p.template.features },
