@@ -17,8 +17,8 @@ const media = [
 ];
 
 describe('catálogo', () => {
-  it('tem 6 categorias e pelo menos um modelo por categoria', () => {
-    expect(CATEGORIES).toHaveLength(6);
+  it('tem 7 categorias e pelo menos um modelo por categoria', () => {
+    expect(CATEGORIES).toHaveLength(7);
     for (const c of CATEGORIES) expect(TEMPLATES.some((t) => t.categorySlug === c.slug)).toBe(true);
   });
   it('slugs de modelos são únicos', () => {

@@ -13,4 +13,6 @@ export const CATEGORIES: CategoryDefinition[] = [
     items: ['Pedido especial', 'Reconciliação', 'Agradecimento', 'Declaração'] },
   { slug: 'family-friendship', name: 'Family & Friendship', description: 'Homenagens à família e aos amigos.', sortOrder: 6,
     items: ['Homenagens', 'Amizade', 'Família', 'Mensagens de gratidão'] },
+  { slug: 'apology', name: 'Pedido de Desculpa', description: 'Palavras sinceras para pedir perdão e recomeçar.', sortOrder: 7,
+    items: ['Desculpa sincera', 'Perdoa-me', 'Recomeçar juntos', 'Reconciliação'] },
 ];

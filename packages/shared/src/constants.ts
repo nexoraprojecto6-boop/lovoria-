@@ -14,11 +14,12 @@ export const PROJECT_STATUS_LABELS: Record<ProjectStatus, string> = {
   ARCHIVED: 'Arquivado',
 };
 
-export const PAYMENT_STATUSES = ['PENDING', 'CONFIRMED', 'FAILED', 'REFUNDED', 'CANCELLED'] as const;
+export const PAYMENT_STATUSES = ['PENDING', 'SUBMITTED', 'CONFIRMED', 'FAILED', 'REFUNDED', 'CANCELLED'] as const;
 export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
 
 export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
   PENDING: 'Pendente',
+  SUBMITTED: 'Em verificação',
   CONFIRMED: 'Confirmado',
   FAILED: 'Falhado',
   REFUNDED: 'Reembolsado',
@@ -82,3 +83,13 @@ export const planAtLeast = (plan: PlanCode, min: PlanCode) => PLAN_RANK[plan] >=
 
 export const CURRENCY = 'Kz';
 export const formatKz = (value: number) => `${new Intl.NumberFormat('pt-PT').format(value)} ${CURRENCY}`;
+
+/** Grau de parentesco / relação com quem recebe o presente. */
+export const RELATIONSHIPS = [
+  ['partner', 'Namorado(a)'], ['spouse', 'Esposo(a)'], ['fiance', 'Noivo(a)'], ['crush', 'Alguém especial'], ['mother', 'Mãe'], ['father', 'Pai'],
+  ['child', 'Filho(a)'], ['sibling', 'Irmão / Irmã'], ['grandparent', 'Avó / Avô'], ['aunt-uncle', 'Tio / Tia'], ['cousin', 'Primo(a)'],
+  ['in-law', 'Sogro(a) / Cunhado(a)'], ['godparent', 'Padrinho / Madrinha'], ['best-friend', 'Melhor amigo(a)'], ['friend', 'Amigo(a)'],
+  ['colleague', 'Colega de trabalho'], ['boss', 'Chefe'], ['teacher', 'Professor(a)'], ['other', 'Outro'],
+] as const;
+export type RelationshipId = (typeof RELATIONSHIPS)[number][0];
+export const RELATIONSHIP_LABELS: Record<string, string> = Object.fromEntries(RELATIONSHIPS);

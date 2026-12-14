@@ -47,6 +47,11 @@ export const serverEnvSchema = z
 
     PAYMENT_PROVIDER: z.enum(['manual', 'webhook']).default('manual'),
     PAYMENT_WEBHOOK_SECRET: optionalStr,
+    PAYMENT_ENTITY: z.string().default('10116'),
+    PAYMENT_REFERENCE: z.string().default('950716316'),
+    PAYMENT_IBAN: z.string().default('AO06042000000000060627277'),
+    PAYMENT_BENEFICIARY: z.string().default('LOVORIA'),
+    PAYMENT_PROOF_MAX_MB: z.coerce.number().positive().max(20).default(8),
     PAYMENT_INSTRUCTIONS: z.string().default('Pague e aguarde a confirmação da equipa LOVORIA.'),
 
     SMTP_URL: optionalStr,

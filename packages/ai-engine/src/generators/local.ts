@@ -77,7 +77,10 @@ export function localTextSuggestions(task: Exclude<AITask, 'suggest_experience'>
     case 'suggest_titles': return (TITLES[lang] ?? TITLES.pt).map((f) => f(ctx));
     case 'suggest_captions': return CAPTIONS[lang] ?? CAPTIONS.pt;
     case 'write_letter': return [LETTER[lang](ctx, false), LETTER[lang](ctx, true)];
-    case 'improve_message': return text ? [normalizeMessage(text)] : [];
+    case 'improve_message':
+    case 'rewrite_message':
+    case 'expand_message':
+    case 'shorten_message': return text ? [normalizeMessage(text)] : [];
   }
 }
 

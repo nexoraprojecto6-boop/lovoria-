@@ -12,7 +12,7 @@ export const THEMES = ['romantic', 'elegant', 'playful', 'nostalgic', 'celebrati
 export const DECORATIONS = ['hearts', 'sparkles', 'petals', 'stars', 'confetti', 'lanterns', 'none'] as const;
 export const FRAME_STYLES = ['classic', 'polaroid', 'rounded', 'gold', 'film', 'minimal'] as const;
 export const ANIMATIONS = ['gentle', 'dreamy', 'lively', 'none'] as const;
-export const OPENINGS = ['envelope', 'curtain', 'fade', 'seal'] as const;
+export const OPENINGS = ['envelope', 'box', 'seal', 'curtain', 'fade'] as const;
 export const MESSAGE_STYLES = ['script', 'serif', 'handwritten', 'plain'] as const;
 
 export type Theme = (typeof THEMES)[number];
@@ -119,7 +119,7 @@ export const DECORATION_MIN_PLAN: Record<Decoration, PlanCode> = {
   none: 'ESSENTIAL', hearts: 'ESSENTIAL', sparkles: 'ESSENTIAL',
   petals: 'PREMIUM', stars: 'PREMIUM', confetti: 'PREMIUM', lanterns: 'EXCLUSIVE',
 };
-export const OPENING_MIN_PLAN = { fade: 'ESSENTIAL', envelope: 'ESSENTIAL', seal: 'PREMIUM', curtain: 'EXCLUSIVE' } as const satisfies Record<(typeof OPENINGS)[number], PlanCode>;
+export const OPENING_MIN_PLAN = { fade: 'ESSENTIAL', envelope: 'ESSENTIAL', box: 'ESSENTIAL', seal: 'PREMIUM', curtain: 'EXCLUSIVE' } as const satisfies Record<(typeof OPENINGS)[number], PlanCode>;
 
 export const THEME_LABELS: Record<Theme, string> = {
   romantic: 'Romântico', elegant: 'Elegante', playful: 'Divertido', nostalgic: 'Nostálgico', celebration: 'Celebração', serene: 'Sereno',
@@ -130,7 +130,7 @@ export const DECORATION_LABELS: Record<Decoration, string> = {
 export const FRAME_LABELS: Record<FrameStyle, string> = {
   classic: 'Clássica', polaroid: 'Polaroid', rounded: 'Arredondada', gold: 'Dourada', film: 'Película', minimal: 'Minimal',
 };
-export const OPENING_LABELS = { envelope: 'Envelope', curtain: 'Cortina', fade: 'Desvanecer', seal: 'Selo de cera' } as const;
+export const OPENING_LABELS = { envelope: 'Envelope', box: 'Caixa de presente', curtain: 'Cortina', fade: 'Desvanecer', seal: 'Selo de cera' } as const;
 export const ANIMATION_LABELS = { gentle: 'Suave', dreamy: 'Sonhadora', lively: 'Animada', none: 'Sem animação' } as const;
 
 export const PALETTE_PRESETS: { id: string; name: string; colors: string[] }[] = [

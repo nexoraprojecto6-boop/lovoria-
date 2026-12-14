@@ -30,7 +30,10 @@ Tarefa: propor a configuração de uma experiência digital. Devolve um objeto J
       };
     }
     const task_text: Record<Exclude<AITask, 'suggest_experience'>, string> = {
-      write_letter: 'Escreve 2 versões de uma carta personalizada. Usa apenas os dados fornecidos; onde faltar uma memória, deixa um convite genérico entre parênteses retos, ex.: [escreva aqui uma memória vossa].',
+      write_letter: 'Escreve 2 versões de uma carta personalizada, adequada ao parentesco e ao tom. Usa apenas os dados fornecidos (se existir textoParaMelhorar, são notas e ideias do cliente a incluir); onde faltar uma memória, deixa um convite genérico entre parênteses retos, ex.: [escreva aqui uma memória vossa]. Cada versão com no máximo 1100 caracteres, em parágrafos curtos.',
+      expand_message: 'Transforma o texto do cliente (ou as ideias dele) numa mensagem longa, emotiva e bem organizada em parágrafos curtos, mantendo todos os factos e a voz. Máximo 1100 caracteres. Devolve até 2 variações.',
+      shorten_message: 'Resume o texto do cliente numa mensagem curta e marcante (máximo 280 caracteres), mantendo os factos e a emoção. Devolve até 3 variações.',
+      rewrite_message: 'Reescreve o texto do cliente com o tom pedido e o parentesco indicado, mantendo todos os factos. Devolve até 3 variações.',
       improve_message: 'Melhora o texto do cliente mantendo o sentido, a voz e todos os factos. Devolve até 3 variações.',
       suggest_titles: 'Sugere 5 títulos curtos e elegantes para o presente.',
       suggest_captions: 'Sugere 5 legendas curtas e genéricas, sem afirmar factos sobre as fotografias que não estejam nas legendas existentes.',
@@ -41,7 +44,7 @@ Tarefa: propor a configuração de uma experiência digital. Devolve um objeto J
 
   static user(task: AITask, ctx: AIContext, opts: { tone: string; text?: string }): string {
     const data = {
-      ocasiao: ctx.occasion, quemOferece: ctx.giverName, quemRecebe: ctx.receiverName, dataEspecial: ctx.specialDate, titulo: ctx.title,
+      ocasiao: ctx.occasion, quemOferece: ctx.giverName, quemRecebe: ctx.receiverName, parentesco: ctx.relationship, dataEspecial: ctx.specialDate, titulo: ctx.title,
       mensagemInicial: ctx.introMessage, modelo: `${ctx.templateName} (${ctx.templateStyle})`, tom: opts.tone,
       textosDoCliente: ctx.texts.map((t) => ({ tipo: t.kind, titulo: t.title, texto: t.body, data: t.date })),
       media: ctx.media.map((m) => ({ ref: m.ref, tipo: m.kind, legenda: m.caption })),

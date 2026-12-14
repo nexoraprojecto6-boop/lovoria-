@@ -66,7 +66,7 @@ export class AIOrchestrator {
       return { mode: 'local', kind: 'experience', suggestion: localSuggestionFrom(job.baseline), experience: job.baseline, warnings, latencyMs };
     }
     const suggestions = localTextSuggestions(job.task, job.context, job.tone, job.text);
-    if (job.task === 'improve_message') warnings.push('O modo local apenas normaliza o texto (espaços, maiúscula inicial e pontuação).');
+    if (['improve_message', 'rewrite_message', 'expand_message', 'shorten_message'].includes(job.task)) warnings.push('O modo local apenas normaliza o texto (espaços, maiúscula inicial e pontuação).');
     return { mode: 'local', kind: 'text', suggestions, warnings, latencyMs };
   }
 

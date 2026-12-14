@@ -8,6 +8,8 @@ export interface AIContext {
   language: Language;
   giverName: string;
   receiverName: string;
+  /** Grau de parentesco/relação com quem recebe (texto legível). */
+  relationship?: string;
   occasion: string;
   specialDate?: string;
   title: string;

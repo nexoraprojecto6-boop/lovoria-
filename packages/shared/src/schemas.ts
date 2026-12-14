@@ -58,6 +58,7 @@ export type Personalization = z.infer<typeof personalizationSchema>;
 const projectInfoShape = {
   giverName: z.string().trim().min(1, 'Indique quem oferece').max(80),
   receiverName: z.string().trim().min(1, 'Indique quem recebe').max(80),
+  relationship: z.string().trim().max(40).default(''),
   occasion: z.string().trim().min(1, 'Indique a ocasião').max(80),
   specialDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Data inválida').optional().or(z.literal('')),
   title: z.string().trim().min(2, 'Dê um título ao presente').max(120),
@@ -85,7 +86,7 @@ export const publishSchema = z.object({
   expiresInDays: z.number().int().min(1).max(3650).optional(),
 });
 
-export const aiTaskSchema = z.enum(['suggest_experience', 'write_letter', 'improve_message', 'suggest_titles', 'suggest_captions', 'suggest_romantic_phrases']);
+export const aiTaskSchema = z.enum(['suggest_experience', 'write_letter', 'improve_message', 'suggest_titles', 'suggest_captions', 'suggest_romantic_phrases', 'expand_message', 'shorten_message', 'rewrite_message']);
 export type AITask = z.infer<typeof aiTaskSchema>;
 export const aiRequestSchema = z.object({
   task: aiTaskSchema,

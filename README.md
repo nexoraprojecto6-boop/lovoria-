@@ -69,3 +69,8 @@ Ver [docs/ROADMAP.md](docs/ROADMAP.md). Em particular: a migração SQL inicial 
 ## Licença
 
 MIT
+
+## Novidades
+- Passo a passo animado (para quem, ocasião, estilo, mensagem com lápis mágico, memórias com envio rápido e gravação de voz, decoração por IA).
+- Pagamento por referência/entidade e KWiK com comprovativo verificado pelo administrador: ver [docs/PAYMENTS.md](docs/PAYMENTS.md).
+- Como ligar o Gemini e outras IA: ver [docs/AI-SETUP.md](docs/AI-SETUP.md).
