@@ -5,7 +5,7 @@ import {
   type DesignPreference, type DesignSpec, type Experience, type Mood, type Personalization,
 } from '@lovoria/shared';
 import { axesDistance, generateDesign, type GeneratedDesign } from '@lovoria/templates';
-import { AIProviderFactory, AIService, adviseDesign, polishTexts, type AIContext, type ProviderEnv } from '@lovoria/ai-engine';
+import { AIProviderFactory, AIService, adviseDesign, generateArt, polishTexts, type AIContext, type ProviderEnv } from '@lovoria/ai-engine';
 import { getEnv } from '../config/env';
 import { getDb } from '../db';
 import { logger } from '../utils/logger';
@@ -121,6 +121,14 @@ export async function finalizeProjectExperience(p: FullProject, opts: FinalizeOp
       } catch { warnings.push('A IA não sugeriu decoração; foi usado o motor local do LOVORIA.'); }
     }
     design = (await issueUniqueDesign(db, mood, { projectId: p.id, prefer })).design;
+    if (service) {
+      try {
+        design = { ...design, art: await generateArt(service, { occasion: p.occasion, relationship: context.relationship, language: context.language, excerpt: texts.join(' ') }) };
+      } catch (err) {
+        warnings.push('A IA não criou as ilustrações; foi usada a decoração local.');
+        logger.warn('theme.art_failed', { reason: err instanceof Error ? err.name : 'unknown' });
+      }
+    }
     issued = true;
   }
   if (issued) {
